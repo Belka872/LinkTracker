@@ -1,0 +1,5 @@
+CREATE TABLE links (
+    id BIGSERIAL PRIMARY KEY,
+    url TEXT NOT NULL UNIQUE,
+    last_updated_at TIMESTAMPTZ NOT NULL
+);

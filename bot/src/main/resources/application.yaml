@@ -1,0 +1,55 @@
+server:
+  port: 8080
+
+management:
+  server:
+    port: 8011
+  endpoints:
+    web:
+      base-path: /
+      path-mapping:
+        prometheus: metrics
+      exposure:
+        include: health,prometheus
+  endpoint:
+    prometheus:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+spring:
+  application:
+    name: bot
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:19092,localhost:29092,localhost:39092}
+    properties:
+      schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8083}
+    consumer:
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      properties:
+        specific.avro.reader: true
+
+app:
+  telegram:
+    url: https://api.telegram.org/bot
+    token: ${TELEGRAM_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
+    update-listener-sleep: 1s
+    debug: false
+  scrapper:
+    base-url: ${SCRAPPER_BASE_URL:http://localhost:8081}
+  kafka:
+    link-updates:
+      enabled: ${LINK_UPDATES_KAFKA_ENABLED:true}
+      topic: ${LINK_UPDATES_TOPIC:link.processed-updates}
+      dlt-topic: ${LINK_UPDATES_DLT_TOPIC:link.processed-updates-dlt}
+      partitions: ${LINK_UPDATES_PARTITIONS:3}
+      replicas: ${LINK_UPDATES_REPLICAS:3}
+      consumer-group: ${LINK_UPDATES_CONSUMER_GROUP:bot-link-updates-consumer}
+      concurrency: ${LINK_UPDATES_CONCURRENCY:3}
+      retry-attempts: ${LINK_UPDATES_RETRY_ATTEMPTS:3}
+      retry-delay-ms: ${LINK_UPDATES_RETRY_DELAY_MS:1000}

@@ -1,0 +1,4 @@
+CREATE TABLE chats (
+    id BIGSERIAL PRIMARY KEY,
+    chat_id BIGINT NOT NULL UNIQUE
+);

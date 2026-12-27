@@ -1,0 +1,49 @@
+{
+  "type": "record",
+  "name": "LinkUpdateEvent",
+  "namespace": "backend.academy.linktracker.notification",
+  "doc": "Link update notification delivered from Scrapper to Bot through Kafka.",
+  "fields": [
+    {
+      "name": "id",
+      "type": "long",
+      "doc": "ID ссылки"
+    },
+    {
+      "name": "url",
+      "type": "string",
+      "doc": "Ссылка"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "Описание изменений"
+    },
+    {
+      "name": "author",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null,
+      "doc": "Автор обновления"
+    },
+    {
+      "name": "tgChatIds",
+      "type": {
+        "type": "array",
+        "items": "long"
+      },
+      "doc": "ИД чатов"
+    },
+    {
+      "name": "priority",
+      "type": [
+        "null",
+        "string"
+      ],
+      "default": null,
+      "doc": "Приоритет обработанного обновления"
+    }
+  ]
+}

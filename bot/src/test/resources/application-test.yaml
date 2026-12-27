@@ -1,0 +1,11 @@
+app:
+  telegram:
+    url: ${wiremock.server.baseUrl}/bot
+    token: test-token
+    update-listener-sleep: 1s
+    debug: true
+  scrapper:
+    base-url: ${wiremock.server.baseUrl}
+  kafka:
+    link-updates:
+      enabled: false

@@ -1,0 +1,70 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: ai-agent
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:19092,localhost:29092,localhost:39092}
+    properties:
+      schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8083}
+    consumer:
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      properties:
+        specific.avro.reader: true
+    producer:
+      properties:
+        acks: all
+        enable.idempotence: true
+        linger.ms: 100
+        delivery.timeout.ms: 30000
+        request.timeout.ms: 10000
+
+app:
+  kafka:
+    raw-updates:
+      enabled: ${AI_AGENT_KAFKA_ENABLED:true}
+      topic: ${RAW_LINK_UPDATES_TOPIC:link.raw-updates}
+      dlt-topic: ${RAW_LINK_UPDATES_DLT_TOPIC:link.raw-updates-dlt}
+      consumer-group: ${AI_AGENT_CONSUMER_GROUP:ai-agent-raw-updates-consumer}
+      concurrency: ${AI_AGENT_KAFKA_CONCURRENCY:3}
+      retry-attempts: ${AI_AGENT_KAFKA_RETRY_ATTEMPTS:3}
+      retry-delay-ms: ${AI_AGENT_KAFKA_RETRY_DELAY_MS:1000}
+    processed-updates:
+      topic: ${PROCESSED_LINK_UPDATES_TOPIC:link.processed-updates}
+      partitions: ${PROCESSED_LINK_UPDATES_PARTITIONS:3}
+      replicas: ${PROCESSED_LINK_UPDATES_REPLICAS:3}
+  ai-agent:
+    prioritization:
+      high-keywords:
+        - critical
+        - urgent
+        - breaking
+        - security
+      low-keywords:
+        - minor
+        - typo
+        - chore
+        - docs
+    grouping:
+      window-ms: 30000
+    filtering:
+      stop-words:
+        - spam
+        - ads
+        - promo
+      excluded-authors:
+        - bot-user
+      min-length: 20
+    summarization:
+      mode: openai
+      threshold: 500
+      fallback-to-stub: true
+    openai:
+      api-key: ${OPENAI_API_KEY:${YANDEX_API_KEY:}}
+      base-url: ${OPENAI_BASE_URL:${YANDEX_BASE_URL:}}
+      project: ${OPENAI_PROJECT:${YANDEX_FOLDER_ID:}}
+      model: ${OPENAI_MODEL:${YANDEX_MODEL:gpt-5.5}}
+      timeout: ${OPENAI_TIMEOUT:10s}
+      max-output-words: ${OPENAI_MAX_OUTPUT_WORDS:80}

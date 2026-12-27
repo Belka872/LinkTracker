@@ -1,0 +1,107 @@
+server:
+  port: 8081
+
+management:
+  endpoints:
+    web:
+      base-path: /
+      path-mapping:
+        prometheus: metrics
+      exposure:
+        include: health,prometheus
+  endpoint:
+    prometheus:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+spring:
+  application:
+    name: scrapper
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:19092,localhost:29092,localhost:39092}
+    properties:
+      schema.registry.url: ${SCHEMA_REGISTRY_URL:http://localhost:8083}
+    producer:
+      properties:
+        acks: all
+        enable.idempotence: true
+        linger.ms: 100
+        delivery.timeout.ms: 30000
+        request.timeout.ms: 10000
+  datasource:
+    url: ${SCRAPPER_DATASOURCE_URL:jdbc:postgresql://localhost:5432/link_tracker}
+    username: ${SCRAPPER_DATASOURCE_USERNAME:postgres}
+    password: ${SCRAPPER_DATASOURCE_PASSWORD:postgres}
+  data:
+    redis:
+      host: ${VALKEY_HOST:localhost}
+      port: ${VALKEY_PORT:6379}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  liquibase:
+    change-log: classpath:/migrations/changelog-master.xml
+
+app:
+  link-check-delay-ms: 60000
+  scheduler:
+    enabled: ${SCHEDULER_ENABLED:true}
+    batch-size: 500
+    thread-count: 4
+  bot:
+    base-url: ${BOT_BASE_URL:http://localhost:8080}
+  http-client:
+    connect-timeout: ${HTTP_CLIENT_CONNECT_TIMEOUT:1s}
+    read-timeout: ${HTTP_CLIENT_READ_TIMEOUT:3s}
+    retry:
+      max-attempts: ${HTTP_CLIENT_RETRY_MAX_ATTEMPTS:3}
+      wait-duration: ${HTTP_CLIENT_RETRY_WAIT_DURATION:200ms}
+      retryable-statuses: ${HTTP_CLIENT_RETRYABLE_STATUSES:500,502,503,504}
+      backoff-strategy: ${HTTP_CLIENT_RETRY_BACKOFF_STRATEGY:constant}
+      exponential-multiplier: ${HTTP_CLIENT_RETRY_EXPONENTIAL_MULTIPLIER:2.0}
+    circuit-breaker:
+      sliding-window-size: ${HTTP_CLIENT_CB_SLIDING_WINDOW_SIZE:10}
+      minimum-number-of-calls: ${HTTP_CLIENT_CB_MINIMUM_NUMBER_OF_CALLS:5}
+      failure-rate-threshold: ${HTTP_CLIENT_CB_FAILURE_RATE_THRESHOLD:75}
+      permitted-number-of-calls-in-half-open-state: ${HTTP_CLIENT_CB_HALF_OPEN_CALLS:5}
+      wait-duration-in-open-state: ${HTTP_CLIENT_CB_WAIT_DURATION_IN_OPEN_STATE:30s}
+  rate-limiting:
+    enabled: ${RATE_LIMITING_ENABLED:true}
+    limit-for-period: ${RATE_LIMITING_LIMIT_FOR_PERIOD:60}
+    limit-refresh-period: ${RATE_LIMITING_REFRESH_PERIOD:1m}
+    timeout-duration: ${RATE_LIMITING_TIMEOUT_DURATION:0ms}
+    max-ip-cache-size: ${RATE_LIMITING_MAX_IP_CACHE_SIZE:10000}
+  stackoverflow:
+    key: ${STACKOVERFLOW_KEY}
+    access-token: ${STACKOVERFLOW_ACCESS_KEY}
+  github:
+    token: ${GITHUB_TOKEN}
+  persistence:
+    access-type: ${ACCESS_TYPE:SQL}
+  notifications:
+    strategy: ${NOTIFICATION_STRATEGY:kafka}
+    kafka-fallback-enabled: ${NOTIFICATION_KAFKA_FALLBACK_ENABLED:false}
+  outbox:
+    batch-size: ${OUTBOX_BATCH_SIZE:100}
+    publish-delay-ms: ${OUTBOX_PUBLISH_DELAY_MS:1000}
+    retry-delay-ms: ${OUTBOX_RETRY_DELAY_MS:5000}
+    max-attempts: ${OUTBOX_MAX_ATTEMPTS:5}
+  valkey:
+    cluster:
+      local-docker-nat-enabled: ${VALKEY_CLUSTER_LOCAL_DOCKER_NAT_ENABLED:true}
+      docker-host: ${VALKEY_CLUSTER_DOCKER_HOST:host.docker.internal}
+      local-host: ${VALKEY_CLUSTER_LOCAL_HOST:127.0.0.1}
+    cache:
+      list-links-ttl: ${VALKEY_LIST_LINKS_TTL:10m}
+  kafka:
+    link-updates:
+      topic: ${LINK_UPDATES_TOPIC:link.raw-updates}
+      dlt-topic: ${LINK_UPDATES_DLT_TOPIC:link.raw-updates-dlt}
+      partitions: ${LINK_UPDATES_PARTITIONS:3}
+      replicas: ${LINK_UPDATES_REPLICAS:3}

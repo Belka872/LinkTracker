@@ -1,0 +1,51 @@
+spring:
+  task:
+    scheduling:
+      enabled: false
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  liquibase:
+    change-log: classpath:/migrations/changelog-master.xml
+
+app:
+  scheduler:
+    enabled: false
+    batch-size: 50
+    thread-count: 2
+  bot:
+    base-url: http://localhost:8080
+  github:
+    token: test-token
+  stackoverflow:
+    key: test-key
+    access-token: test-access-token
+  persistence:
+    access-type: SQL
+  notifications:
+    strategy: http
+    kafka-fallback-enabled: false
+  http-client:
+    connect-timeout: 100ms
+    read-timeout: 200ms
+    retry:
+      max-attempts: 3
+      wait-duration: 50ms
+      retryable-statuses: 500,502,503,504
+      backoff-strategy: constant
+      exponential-multiplier: 2.0
+    circuit-breaker:
+      sliding-window-size: 4
+      minimum-number-of-calls: 2
+      failure-rate-threshold: 50
+      permitted-number-of-calls-in-half-open-state: 2
+      wait-duration-in-open-state: 200ms
+  rate-limiting:
+    enabled: false
+    limit-for-period: 10000
+    limit-refresh-period: 1s
+    timeout-duration: 0ms
+  valkey:
+    cache:
+      list-links-ttl: 5s
